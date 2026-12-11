@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Organize project files
+      - name: Organize project files & generate textures
         run: |
           mkdir -p gradle/wrapper
           mkdir -p src/main/java/com/isaacmod/entity src/main/java/com/isaacmod/item
@@ -39,26 +39,116 @@ jobs:
           for f in IsaacEntityRenderer.java IsaacRenderState.java BrimstoneLaserEntityRenderer.java BrimstoneLaserRenderState.java; do
             move_file "$f" "src/client/java/com/isaacmod/client/renderer/"
           done
-
           move_file "fabric.mod.json" "src/main/resources/"
-          move_file "icon.png" "src/main/resources/assets/isaacmod/"
           move_file "en_us.json" "src/main/resources/assets/isaacmod/lang/"
           move_file "ru_ru.json" "src/main/resources/assets/isaacmod/lang/"
-          for f in isaac.png isaac_demon.png brimstone_beam.png; do
-            move_file "$f" "src/main/resources/assets/isaacmod/textures/entity/"
-          done
-          for f in isaac_spawn_egg.png bible.png brimstone.png sacred_heart.png technology.png twenty_twenty.png mutant_spider.png crown_of_light.png pentagram.png spoon_bender.png polyphemus.png sad_onion.png crickets_head.png scorpio.png holy_mantle.png growth_hormones.png pyromaniac.png wafer.png moms_knife.png d6.png tear.png red_heart.png soul_heart.png golden_heart.png isaac_bomb.png; do
-            move_file "$f" "src/main/resources/assets/isaacmod/textures/item/"
-          done
 
+          pip install -q pillow
           python3 - << 'EOF'
           import json
           from pathlib import Path
-          items = ["isaac_spawn_egg","bible","brimstone","sacred_heart","technology","twenty_twenty","mutant_spider","crown_of_light","pentagram","spoon_bender","polyphemus","sad_onion","crickets_head","scorpio","holy_mantle","growth_hormones","pyromaniac","wafer","moms_knife","d6","tear","red_heart","soul_heart","golden_heart","isaac_bomb"]
-          for it in items:
-              Path(f"src/main/resources/assets/isaacmod/items/{it}.json").write_text(json.dumps({"model":{"type":"minecraft:model","model":f"isaacmod:item/{it}"}}))
-              parent = "minecraft:item/handheld" if it == "moms_knife" else "minecraft:item/generated"
-              Path(f"src/main/resources/assets/isaacmod/models/item/{it}.json").write_text(json.dumps({"parent":parent,"textures":{"layer0":f"isaacmod:item/{it}"}}))
+          from PIL import Image, ImageDraw
+
+          def draw_grid(size, grid, pal):
+              img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              d = ImageDraw.Draw(img)
+              for y, row in enumerate(grid):
+                  for x, ch in enumerate(row):
+                      if ch in pal:
+                          d.point((x, y), fill=pal[ch])
+              return img
+
+          def make_skin(demon):
+              img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+              d = ImageDraw.Draw(img)
+              skin = (155, 28, 36, 255) if demon else (246, 210, 200, 255)
+              shade = (115, 18, 26, 255) if demon else (222, 178, 168, 255)
+              blush = (190, 45, 50, 255) if demon else (240, 155, 155, 255)
+              eye = (255, 235, 120, 255) if demon else (22, 18, 24, 255)
+              tear = (210, 40, 60, 255) if demon else (110, 190, 255, 255)
+              tear_hi = (255, 120, 120, 255) if demon else (185, 230, 255, 255)
+              d.rectangle([10, 0, 29, 9], fill=skin)
+              d.rectangle([0, 10, 39, 19], fill=skin)
+              d.rectangle([30, 10, 39, 19], fill=shade)
+              d.rectangle([0, 18, 39, 19], fill=shade)
+              d.rectangle([40, 0, 52, 6], fill=shade)
+              d.rectangle([40, 8, 55, 14], fill=(32, 22, 26, 255))
+              d.rectangle([36, 18, 52, 27], fill=(255, 225, 85, 255))
+              d.rectangle([36, 30, 50, 37], fill=(70, 18, 25, 255) if demon else (225, 242, 255, 255))
+              d.rectangle([0, 40, 14, 47], fill=(25, 25, 32, 255))
+              d.rectangle([16, 40, 27, 47], fill=(215, 35, 45, 255))
+              d.rectangle([28, 40, 58, 49], fill=(85, 195, 255, 255))
+              d.rectangle([0, 48, 8, 55], fill=(95, 195, 75, 255))
+              d.rectangle([10, 48, 18, 55], fill=(225, 210, 190, 255))
+              d.rectangle([20, 48, 34, 58], fill=(125, 215, 75, 255))
+              d.rectangle([36, 50, 50, 56], fill=(35, 25, 35, 255))
+              d.rectangle([11, 13, 13, 15], fill=eye); d.point((11, 13), fill=(255,255,255,255))
+              d.rectangle([16, 13, 18, 15], fill=eye); d.point((16, 13), fill=(255,255,255,255))
+              d.rectangle([11, 16, 13, 19], fill=tear); d.point((12, 17), fill=tear_hi)
+              d.rectangle([16, 16, 18, 19], fill=tear); d.point((17, 17), fill=tear_hi)
+              d.point((10, 16), fill=blush); d.point((19, 16), fill=blush)
+              d.rectangle([14, 17, 15, 18], fill=(45, 25, 30, 255))
+              d.rectangle([0, 20, 19, 29], fill=skin)
+              d.rectangle([4, 25, 9, 29], fill=shade)
+              d.rectangle([20, 20, 35, 27], fill=skin)
+              d.rectangle([0, 30, 19, 38], fill=shade)
+              return img
+
+          make_skin(False).save("src/main/resources/assets/isaacmod/textures/entity/isaac.png")
+          make_skin(True).save("src/main/resources/assets/isaacmod/textures/entity/isaac_demon.png")
+
+          beam = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+          db = ImageDraw.Draw(beam)
+          for x in range(16):
+              dist = abs(x - 7.5) / 7.5
+              db.line([x, 0, x, 15], fill=(255, 255, 255, int(255 * max(0.0, 1.0 - dist * dist))))
+          beam.save("src/main/resources/assets/isaacmod/textures/entity/brimstone_beam.png")
+
+          icon = Image.new("RGBA", (64, 64), (32, 18, 24, 255))
+          di = ImageDraw.Draw(icon)
+          di.rectangle([10, 10, 53, 53], fill=(246, 210, 200, 255), outline=(75, 45, 50, 255), width=2)
+          di.rectangle([17, 23, 25, 31], fill=(22, 18, 24, 255)); di.rectangle([18, 24, 21, 27], fill=(255,255,255,255))
+          di.rectangle([38, 23, 46, 31], fill=(22, 18, 24, 255)); di.rectangle([39, 24, 42, 27], fill=(255,255,255,255))
+          di.rectangle([18, 32, 24, 51], fill=(110, 190, 255, 255)); di.rectangle([39, 32, 45, 51], fill=(110, 190, 255, 255))
+          di.rectangle([29, 39, 34, 44], fill=(55, 32, 38, 255))
+          icon.save("src/main/resources/assets/isaacmod/icon.png")
+
+          SPRITES = {
+              "bible": (["   KKKKKKKKKK   ","  KBBBBBBBBBBK  ","  KBGGGGGGGGBK  ","  KBGGYYYYGGBK  ","  KBGYYYYYYGBK  ","  KBGGYYYYGGBK  ","  KBGGYYYYGGBK  ","  KBGGGGGGGGBK  ","  KBBBBBBBBBBK  ","  KWWWWWWWWWWK  ","   KKKKKKKKKK   "], {"K":(35,22,18,255),"B":(125,58,32,255),"G":(160,82,45,255),"Y":(245,205,65,255),"W":(240,230,210,255)}),
+              "brimstone": (["      RRRR      ","     R    R     ","     R    R     ","   RRRRRRRRRR   ","     R    R     ","   RRRRRRRRRR   ","     R    R     ","    R      R    ","  RR        RR  "," R  RR    RR  R "," R            R ","  RRRR    RRRR  ","      RRRR      "], {"R":(220,24,38,255)}),
+              "sacred_heart": (["    YYYYYYYY    ","  YY        YY  ","                ","  RRR      RRR  "," RWWWRR  RRRRRR "," RWRRRRRRRRRRRR "," RRRRRRRRRRRRRR ","  RRRRRRRRRRRR  ","   RRRRRRRRRR   ","    RRRRRRRR    ","     RRRRRR     ","      RRRR      "], {"Y":(255,225,75,255),"R":(225,25,45,255),"W":(255,195,200,255)}),
+              "technology": (["   KKKKKKKKKK   ","  KSSSSSSSSSSK  "," KSSRRRRRRRRSSK "," KSRWWWWWWWWRK  "," KSSRRRRRRRRSSK ","  KSSSSSSSSSSK  ","   KKKKKKKKKK   "], {"K":(40,45,55,255),"S":(175,185,195,255),"R":(230,35,45,255),"W":(255,180,180,255)}),
+              "twenty_twenty": ([" KKKKK    KKKKK "," KWWWK    KWWWK "," KWWWK    KWWWK "," KKKKKKKK KKKKK "," KWWWK    KWWWK "," KKKKK    KKKKK "], {"K":(25,25,30,255),"W":(205,235,255,255)}),
+              "mutant_spider": (["  K          K  ","   K  KKKK  K   "," K  KKKKKKKK  K ","  KKKKKKKKKKKK  ","   KKRRKKRRKK   ","   KKKKKKKKKK   "," K  KKKKKKKK  K ","K    K    K    K"], {"K":(35,28,38,255),"R":(220,35,45,255)}),
+              "crown_of_light": (["  B    BB    B  ","  BB  BBBB  BB  ","  BBBBBBBBBBBB  ","  BWWBBBBBBWWB  ","  BBBBBBBBBBBB  ","  KKKKKKKKKKKK  "], {"B":(85,195,255,255),"W":(225,250,255,255),"K":(45,95,165,255)}),
+              "pentagram": (["     RRRRRR     ","   RR  RR  RR   ","  R   R  R   R  "," R  RRRRRRRR  R "," R   R    R   R ","  R   RRRR   R  ","   RR      RR   ","     RRRRRR     "], {"R":(195,20,30,255)}),
+              "spoon_bender": (["       PPPP     ","      PPPPPP    ","     PPWWWWPP   ","     PPPPPPPP   ","      PPPPPP    ","       PPP      ","        PP      ","       PP       ","      PP        ","     PP         ","    PP          "], {"P":(165,65,220,255),"W":(235,190,255,255)}),
+              "polyphemus": (["    KKKKKKKK    ","  KKSSSSSSSSKK  "," KSSWWWWWWWWSSK "," KSWWWBBBBWWWSK "," KSWWBBKKBBWWSK "," KSWWWBBBBWWWSK "," KSSWWWWWWWWSSK ","  KKSSSSSSSSKK  ","    KKKKKKKK    "], {"K":(30,20,25,255),"S":(235,195,185,255),"W":(250,250,255,255),"B":(65,145,225,255)}),
+              "sad_onion": (["       GG       ","      GGGG      ","     YYYYYY     ","   YYWWWWWWYY   ","  YWWWWBBWWWWY  ","  YWWWBBBBWWWY  ","  YWWWWWWWWWWY  ","   YYWWWWWWYY   ","     YYYYYY     "], {"G":(95,185,75,255),"Y":(215,175,95,255),"W":(245,235,205,255),"B":(110,190,255,255)}),
+              "crickets_head": (["  KK        KK  "," KGGK      KGGK "," KGGKKKKKKKKGGK "," KGGGGGGGGGGGGK "," KGGKKGGGGKKGGK "," KGGGGGKKGGGGGK ","  KGGGGGGGGGGK  ","   KKKKKKKKKK   "], {"K":(45,35,30,255),"G":(215,200,180,255)}),
+              "scorpio": (["          PPPP  ","         PP  PP ","   PP   PP      ","  P  P  P       ","   PPPPP        ","  PPPPPPP       "," P PPPPP P      "," P  PPP  P      "], {"P":(95,205,65,255)}),
+              "holy_mantle": (["     BBBBBB     ","   BBWWWWWWBB   ","  BWWYYYYYYWWB  "," BWWYYWWWWYYWWB "," BWWYYYYYYYYWWB "," BWWWWWWWWWWWWB ","  BWWWWWWWWWWB  ","    BBBBBBBB    "], {"B":(95,175,245,255),"W":(235,248,255,255),"Y":(255,220,75,255)}),
+              "growth_hormones": (["         GGG    ","        GWWWG   ","       GWWWWG   ","      GRRRRG    ","     GRRRRRG    ","    GRRRRRG     ","   GGGGG        ","  GG            "], {"G":(185,210,225,255),"W":(240,250,255,255),"R":(225,45,65,255)}),
+              "pyromaniac": (["       FF       ","      FFFF      ","     FFYYFF     ","    FFYYYYFF    ","   FFYYYYYYFF   ","   FFYYRRYYFF   ","    FFRRRRFF    ","     FFFFFF     "], {"F":(255,110,25,255),"Y":(255,225,70,255),"R":(220,35,35,255)}),
+              "wafer": (["   KKKKKKKKKK   ","  KYYYYYYYYYYK  ","  KYWWYYYYWWYK  ","  KYYYYWWYYYYK  ","  KYWWYYYYWWYK  ","  KYYYYYYYYYYK  ","   KKKKKKKKKK   "], {"K":(135,95,55,255),"Y":(235,195,130,255),"W":(255,235,190,255)}),
+              "moms_knife": (["            WW  ","           WWW  ","          WWWW  ","         WWWW   ","        WWWW    ","       WWWW     ","      WWWW      ","     KKKK       ","    BB          ","   BB           "], {"W":(220,230,240,255),"K":(70,70,80,255),"B":(120,65,35,255)}),
+              "d6": (["  KKKKKKKKKKKK  "," KRRRRRRRRRRRRK "," KRWWRRRRRRWWRK "," KRRRRRRRRRRRRK "," KRWWRRRRRRWWRK "," KRRRRRRRRRRRRK "," KRWWRRRRRRWWRK "," KRRRRRRRRRRRRK ","  KKKKKKKKKKKK  "], {"K":(75,10,15,255),"R":(195,28,38,255),"W":(248,248,248,255)}),
+              "tear": (["     BBBBBB     ","   BBLLLLLLBB   ","  BLLWWWWLLLLB  ","  BLWWLLLLLLLB  ","  BLLLLLLLLLLB  ","   BBLLLLLLBB   ","     BBBBBB     "], {"B":(45,115,210,255),"L":(105,195,255,255),"W":(225,248,255,255)}),
+              "red_heart": (["  RRRR    RRRR  "," RRRRRR  RRRRRR ","RRWWRRRRRRRRRRRR","RRRRRRRRRRRRRRRR"," RRRRRRRRRRRRRR ","  RRRRRRRRRRRR  ","   RRRRRRRRRR   ","    RRRRRRRR    ","     RRRRRR     ","      RRRR      "], {"R":(215,30,45,255),"W":(255,180,185,255)}),
+              "soul_heart": (["  BBBB    BBBB  "," BBBBBB  BBBBBB ","BBWWBBBBBBBBBBBB","BBBBBBBBBBBBBBBB"," BBBBBBBBBBBBBB ","  BBBBBBBBBBBB  ","   BBBBBBBBBB   ","    BBBBBBBB    ","     BBBBBB     ","      BBBB      "], {"B":(80,155,235,255),"W":(205,235,255,255)}),
+              "golden_heart": (["  YYYY    YYYY  "," YYYYYY  YYYYYY ","YYWWYYYYYYYYYYYY","YYYYYYYYYYYYYYYY"," YYYYYYYYYYYYYY ","  YYYYYYYYYYYY  ","   YYYYYYYYYY   ","    YYYYYYYY    ","     YYYYYY     ","      YYYY      "], {"Y":(245,195,45,255),"W":(255,248,195,255)}),
+              "isaac_bomb": (["         FF     ","        YY      ","       KK       ","    KKKKKKKK    ","   KGGGGGGGGK   ","  KGGWWGGGGGGK  ","  KGGGGGGGGGGK  ","   KGGGGGGGGK   ","    KKKKKKKK    "], {"F":(255,120,30,255),"Y":(255,225,70,255),"K":(35,35,45,255),"G":(75,85,105,255),"W":(160,175,200,255)}),
+              "isaac_spawn_egg": (["     KKKKKK     ","   KKSSSSSSKK   ","  KSSKKSSKKSSK  ","  KSSKKSSKKSSK  ","  KSSTTKKTTSSK  ","  KSSTTTTTTSSK  ","   KKSSSSSSKK   ","     KKKKKK     "], {"K":(105,75,75,255),"S":(246,210,200,255),"T":(110,190,255,255)})
+          }
+
+          for name, (grid, pal) in SPRITES.items():
+              pad_y = (16 - len(grid)) // 2
+              padded = [" "*16]*pad_y + [r.ljust(16)[:16] for r in grid] + [" "*16]*(16-len(grid)-pad_y)
+              draw_grid(16, padded, pal).save(f"src/main/resources/assets/isaacmod/textures/item/{name}.png")
+              Path(f"src/main/resources/assets/isaacmod/items/{name}.json").write_text(json.dumps({"model":{"type":"minecraft:model","model":f"isaacmod:item/{name}"}}))
+              parent = "minecraft:item/handheld" if name == "moms_knife" else "minecraft:item/generated"
+              Path(f"src/main/resources/assets/isaacmod/models/item/{name}.json").write_text(json.dumps({"parent":parent,"textures":{"layer0":f"isaacmod:item/{name}"}}))
+
           recipes = {
               "isaac_spawn_egg": {"type":"minecraft:crafting_shaped","pattern":["TTT","EAE","RRR"],"key":{"T":"minecraft:ghast_tear","E":"minecraft:egg","A":"minecraft:apple","R":"minecraft:redstone"},"result":{"id":"isaacmod:isaac_spawn_egg","count":1}},
               "bible": {"type":"minecraft:crafting_shaped","pattern":[" G ","GBG"," F "],"key":{"G":"minecraft:gold_ingot","B":"minecraft:book","F":"minecraft:feather"},"result":{"id":"isaacmod:bible","count":1}},
