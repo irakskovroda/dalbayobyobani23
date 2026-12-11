@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "RNR",
+    "R R"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "N": "minecraft:netherrack"
+  },
+  "result": {
+    "id": "isaacmod:pentagram",
+    "count": 1
+  }
+}

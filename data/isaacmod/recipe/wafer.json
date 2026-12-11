@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:sugar",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "isaacmod:wafer",
+    "count": 1
+  }
+}

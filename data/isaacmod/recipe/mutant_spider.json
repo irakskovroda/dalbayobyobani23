@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EFE",
+    "FCF",
+    "EFE"
+  ],
+  "key": {
+    "E": "minecraft:spider_eye",
+    "F": "minecraft:fermented_spider_eye",
+    "C": "minecraft:cobweb"
+  },
+  "result": {
+    "id": "isaacmod:mutant_spider",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "isaacmod",
+  "version": "${version}",
+  "name": "Isaac Mod",
+  "description": "Adds Isaac with custom animations, 3D artifact costumes, Brimstone Laser entity, synergies, and 25+ Binding of Isaac items for 1.21.11!",
+  "authors": [
+    "Gemini"
+  ],
+  "license": "MIT",
+  "icon": "assets/isaacmod/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.isaacmod.IsaacMod"
+    ],
+    "client": [
+      "com.isaacmod.IsaacModClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

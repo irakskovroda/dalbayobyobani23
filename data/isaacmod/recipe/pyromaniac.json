@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:fire_charge",
+    "minecraft:magma_cream",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "isaacmod:pyromaniac",
+    "count": 1
+  }
+}

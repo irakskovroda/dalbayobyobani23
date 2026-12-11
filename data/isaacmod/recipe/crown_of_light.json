@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " D ",
+    "GDG",
+    "LLL"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "result": {
+    "id": "isaacmod:crown_of_light",
+    "count": 1
+  }
+}
